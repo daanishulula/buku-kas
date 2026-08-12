@@ -1,0 +1,746 @@
+<div id="app"></div>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  #app {
+    --paper: #efe8d8;
+    --paper-dark: #e4dcc7;
+    --rule: #c7bb9c;
+    --ink: #2c2417;
+    --ink-soft: #6b5f47;
+    --green: #234630;
+    --green-soft: #3c6448;
+    --red: #7f2d22;
+    --red-soft: #9c4433;
+    --brass: #a3793f;
+    --shadow: rgba(44, 36, 23, 0.18);
+
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(
+        transparent,
+        transparent 35px,
+        var(--rule) 35px,
+        var(--rule) 36px
+      );
+    min-height: 100vh;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  #app * {
+    box-sizing: border-box;
+  }
+
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 36px 20px 60px;
+  }
+
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 14px;
+    margin-bottom: 6px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .masthead h1 {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: 0.3px;
+    margin: 0;
+  }
+
+  .masthead .sub {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    letter-spacing: 0.4px;
+  }
+
+  .stamp {
+    font-family: 'IBM Plex Mono', monospace;
+    text-align: right;
+    border: 2px solid var(--green);
+    color: var(--green);
+    padding: 8px 14px;
+    transform: rotate(-2deg);
+    border-radius: 3px;
+    background: rgba(35, 70, 48, 0.05);
+  }
+
+  .stamp.negative {
+    border-color: var(--red);
+    color: var(--red);
+    background: rgba(127, 45, 34, 0.05);
+  }
+
+  .stamp .label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .stamp .amount {
+    font-size: 20px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 22px 0 28px;
+  }
+
+  .sum-card {
+    background: var(--paper-dark);
+    border: 1px solid var(--rule);
+    padding: 12px 14px;
+    border-radius: 4px;
+  }
+
+  .sum-card .k {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+  }
+
+  .sum-card .v {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .sum-card.masuk .v {
+    color: var(--green);
+  }
+
+  .sum-card.keluar .v {
+    color: var(--red);
+  }
+
+  form.entry {
+    display: grid;
+    grid-template-columns: 130px 1fr 110px 140px auto;
+    gap: 8px;
+    align-items: end;
+    background: var(--paper-dark);
+    border: 1px solid var(--rule);
+    padding: 14px;
+    border-radius: 4px;
+    margin-bottom: 30px;
+  }
+
+  form.entry .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  form.entry label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--ink-soft);
+  }
+
+  form.entry input,
+  form.entry select {
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    padding: 7px 8px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: #fbf8f0;
+    color: var(--ink);
+  }
+
+  form.entry input:focus,
+  form.entry select:focus {
+    outline: 2px solid var(--brass);
+    outline-offset: 1px;
+  }
+
+  form.entry button {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    background: var(--green);
+    color: #f4efe1;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 3px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+  }
+
+  form.entry button:hover {
+    background: var(--green-soft);
+  }
+
+  form.entry button:active {
+    transform: translateY(1px);
+  }
+
+  table.ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  table.ledger thead th {
+    text-align: left;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--ink-soft);
+    border-bottom: 2px solid var(--ink);
+    padding: 6px 8px;
+  }
+
+  table.ledger th.num,
+  table.ledger td.num {
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  table.ledger tbody tr {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  table.ledger tbody tr:hover {
+    background: rgba(163, 121, 63, 0.08);
+  }
+
+  table.ledger td {
+    padding: 8px;
+    vertical-align: top;
+  }
+
+  table.ledger td.desc {
+    max-width: 220px;
+  }
+
+  table.ledger .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    display: inline-block;
+  }
+
+  .tag.masuk {
+    color: var(--green);
+    background: rgba(35, 70, 48, 0.1);
+  }
+
+  .tag.keluar {
+    color: var(--red);
+    background: rgba(127, 45, 34, 0.1);
+  }
+
+  .amt.masuk {
+    color: var(--green);
+  }
+
+  .amt.keluar {
+    color: var(--red);
+  }
+
+  td.del button {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+
+  td.del button:hover {
+    color: var(--red);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 40px 10px;
+    color: var(--ink-soft);
+    font-family: 'Source Serif 4', serif;
+    font-size: 15px;
+    font-style: italic;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 30px;
+    letter-spacing: 0.3px;
+  }
+
+  @media (max-width: 640px) {
+    form.entry {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    form.entry button {
+      grid-column: 1 / -1;
+    }
+
+    .summary-row {
+      grid-template-columns: 1fr;
+    }
+
+    table.ledger {
+      font-size: 12px;
+    }
+
+    .masthead {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'kas-entries';
+
+  let entries = [];
+  let loaded = false;
+
+  function fmtRupiah(n) {
+    const sign = n < 0 ? '-' : '';
+    return sign + 'Rp' + Math.abs(n).toLocaleString('id-ID');
+  }
+
+  function fmtDate(d) {
+    const dt = new Date(d + 'T00:00:00');
+
+    return dt.toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return d.toISOString().slice(0, 10);
+  }
+
+  async function loadEntries() {
+    try {
+      const res = await window.storage.get(STORAGE_KEY, false);
+
+      entries = res && res.value
+        ? JSON.parse(res.value)
+        : [];
+
+    } catch (e) {
+      entries = [];
+    }
+
+    loaded = true;
+    render();
+  }
+
+  async function saveEntries() {
+    try {
+      await window.storage.set(
+        STORAGE_KEY,
+        JSON.stringify(entries),
+        false
+      );
+    } catch (e) {
+      console.error('Gagal menyimpan data', e);
+    }
+  }
+
+  function addEntry(entry) {
+    entries.push(entry);
+
+    entries.sort((a, b) =>
+      a.date < b.date
+        ? -1
+        : a.date > b.date
+          ? 1
+          : a.id - b.id
+    );
+
+    saveEntries();
+    render();
+  }
+
+  function deleteEntry(id) {
+    entries = entries.filter(e => e.id !== id);
+
+    saveEntries();
+    render();
+  }
+
+  function computeTotals() {
+    let masuk = 0;
+    let keluar = 0;
+
+    entries.forEach(e => {
+      if (e.type === 'masuk') {
+        masuk += e.amount;
+      } else {
+        keluar += e.amount;
+      }
+    });
+
+    return {
+      masuk,
+      keluar,
+      saldo: masuk - keluar
+    };
+  }
+
+  function render() {
+    const app = document.getElementById('app');
+
+    const {
+      masuk,
+      keluar,
+      saldo
+    } = computeTotals();
+
+    let rows = '';
+
+    if (!loaded) {
+
+      rows = `
+        <tr>
+          <td colspan="5" class="empty">
+            Memuat catatan…
+          </td>
+        </tr>
+      `;
+
+    } else if (entries.length === 0) {
+
+      rows = `
+        <tr>
+          <td colspan="5" class="empty">
+            Belum ada transaksi. Tambahkan catatan pertama di atas.
+          </td>
+        </tr>
+      `;
+
+    } else {
+
+      let running = 0;
+
+      rows = entries.map(e => {
+
+        running += e.type === 'masuk'
+          ? e.amount
+          : -e.amount;
+
+        return `
+          <tr>
+            <td>${fmtDate(e.date)}</td>
+
+            <td class="desc">
+              ${escapeHtml(e.desc)}
+              <br/>
+
+              <span class="tag ${e.type}">
+                ${e.type === 'masuk' ? 'Kas Masuk' : 'Kas Keluar'}
+              </span>
+            </td>
+
+            <td class="num amt ${e.type}">
+              ${e.type === 'masuk' ? '+' : '-'}${fmtRupiah(e.amount)}
+            </td>
+
+            <td class="num">
+              ${fmtRupiah(running)}
+            </td>
+
+            <td class="del">
+              <button
+                title="Hapus"
+                data-id="${e.id}">
+                ✕
+              </button>
+            </td>
+          </tr>
+        `;
+
+      }).join('');
+    }
+
+    app.innerHTML = `
+      <div class="wrap">
+
+        <div class="masthead">
+
+          <div>
+            <h1>Buku Kas</h1>
+
+            <div class="sub">
+              Catatan keluar masuk uang kas
+            </div>
+          </div>
+
+          <div class="stamp ${saldo < 0 ? 'negative' : ''}">
+
+            <div class="label">
+              Saldo Akhir
+            </div>
+
+            <div class="amount">
+              ${fmtRupiah(saldo)}
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="summary-row">
+
+          <div class="sum-card masuk">
+
+            <div class="k">
+              Total Kas Masuk
+            </div>
+
+            <div class="v">
+              ${fmtRupiah(masuk)}
+            </div>
+
+          </div>
+
+          <div class="sum-card keluar">
+
+            <div class="k">
+              Total Kas Keluar
+            </div>
+
+            <div class="v">
+              ${fmtRupiah(keluar)}
+            </div>
+
+          </div>
+
+          <div class="sum-card">
+
+            <div class="k">
+              Jumlah Transaksi
+            </div>
+
+            <div class="v">
+              ${entries.length}
+            </div>
+
+          </div>
+
+        </div>
+
+        <form class="entry" id="entry-form">
+
+          <div class="field">
+
+            <label for="f-date">
+              Tanggal
+            </label>
+
+            <input
+              type="date"
+              id="f-date"
+              value="${todayISO()}"
+              required
+            />
+
+          </div>
+
+          <div class="field">
+
+            <label for="f-desc">
+              Keterangan
+            </label>
+
+            <input
+              type="text"
+              id="f-desc"
+              placeholder="mis. Iuran bulanan Agustus"
+              required
+            />
+
+          </div>
+
+          <div class="field">
+
+            <label for="f-type">
+              Jenis
+            </label>
+
+            <select id="f-type">
+
+              <option value="masuk">
+                Masuk
+              </option>
+
+              <option value="keluar">
+                Keluar
+              </option>
+
+            </select>
+
+          </div>
+
+          <div class="field">
+
+            <label for="f-amount">
+              Jumlah (Rp)
+            </label>
+
+            <input
+              type="number"
+              id="f-amount"
+              min="1"
+              step="1"
+              placeholder="70000"
+              required
+            />
+
+          </div>
+
+          <button type="submit">
+            + Catat
+          </button>
+
+        </form>
+
+        <table class="ledger">
+
+          <thead>
+
+            <tr>
+
+              <th>
+                Tanggal
+              </th>
+
+              <th>
+                Keterangan
+              </th>
+
+              <th class="num">
+                Jumlah
+              </th>
+
+              <th class="num">
+                Saldo Berjalan
+              </th>
+
+              <th></th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+            ${rows}
+          </tbody>
+
+        </table>
+
+        <div class="footer-note">
+          Data tersimpan otomatis di perangkat ini.
+        </div>
+
+      </div>
+    `;
+
+    document
+      .getElementById('entry-form')
+      .addEventListener('submit', function (ev) {
+
+        ev.preventDefault();
+
+        const date =
+          document.getElementById('f-date').value;
+
+        const desc =
+          document.getElementById('f-desc').value.trim();
+
+        const type =
+          document.getElementById('f-type').value;
+
+        const amount =
+          Number(document.getElementById('f-amount').value);
+
+        if (
+          !date ||
+          !desc ||
+          amount <= 0 ||
+          isNaN(amount)
+        ) {
+          alert(
+            'Isi tanggal, keterangan, dan jumlah dengan benar!'
+          );
+
+          return;
+        }
+
+        addEntry({
+          id: Date.now(),
+          date: date,
+          desc: desc,
+          type: type,
+          amount: amount
+        });
+
+      });
+
+    app
+      .querySelectorAll('td.del button')
+      .forEach(btn => {
+
+        btn.addEventListener('click', () => {
+
+          const id =
+            parseInt(
+              btn.getAttribute('data-id'),
+              10
+            );
+
+          deleteEntry(id);
+
+        });
+
+      });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+
+    div.textContent = str;
+
+    return div.innerHTML;
+  }
+
+  render();
+
+  loadEntries();
+
+})();
+</script>
